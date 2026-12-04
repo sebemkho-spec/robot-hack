@@ -1,0 +1,27 @@
+{
+  "scoreboardPort": 8080,
+  "players": {
+    "red": {
+      "label": "Red",
+      "port": 8081,
+      "console": "http://192.168.1.50:8000"
+    },
+    "blue": {
+      "label": "Blue",
+      "port": 8082,
+      "console": "http://192.168.1.51:8000"
+    }
+  },
+  "game": {
+    "countdownSeconds": 3,
+    "roundSeconds": 90,
+    "koTiltDegrees": 55,
+    "koHoldMs": 600,
+    "winsNeeded": 2,
+    "reportTimeoutMs": 2500
+  },
+  "tls": {
+    "caFile": "",
+    "insecure": false
+  }
+}

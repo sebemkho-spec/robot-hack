@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gorino Robot Battle — Scoreboard</title>
+  <link rel="stylesheet" href="/scoreboard.css">
+  <script src="/scoreboard.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="title">GORINO <span>ROBOT BATTLE</span></div>
+    <div id="connection" class="connection">Connecting…</div>
+  </header>
+
+  <main>
+    <section class="player" data-player="red">
+      <div class="name"></div>
+      <div class="pips"></div>
+      <div class="state"></div>
+      <div class="tilt">
+        <div class="tilt-bar"><div class="tilt-fill"></div><div class="tilt-limit"></div></div>
+        <div class="tilt-text"></div>
+      </div>
+      <dl class="facts">
+        <dt>Phone</dt><dd class="phone"></dd>
+        <dt>Walk</dt><dd class="stance"></dd>
+        <dt>Camera</dt><dd class="camera"></dd>
+        <dt>Robot</dt><dd class="robot"></dd>
+      </dl>
+      <div class="status"></div>
+      <div class="join"><span>Phone address</span><strong class="url"></strong></div>
+      <button class="ko" type="button">Call K.O.</button>
+    </section>
+
+    <section class="center">
+      <div id="round" class="round"></div>
+      <div id="big" class="big"></div>
+      <div id="small" class="small"></div>
+      <div class="controls">
+        <button id="start" type="button" class="primary">Start round</button>
+        <button id="stop" type="button">Stop round</button>
+        <button id="reset" type="button">New match</button>
+      </div>
+      <div id="problem" class="problem" role="status"></div>
+      <p class="help">A robot is knocked out when it tips more than <b id="ko-degrees">55</b>° from how it stood at FIGHT for over half a second. Use <b>Call K.O.</b> if a fall isn't detected.</p>
+    </section>
+
+    <section class="player" data-player="blue">
+      <div class="name"></div>
+      <div class="pips"></div>
+      <div class="state"></div>
+      <div class="tilt">
+        <div class="tilt-bar"><div class="tilt-fill"></div><div class="tilt-limit"></div></div>
+        <div class="tilt-text"></div>
+      </div>
+      <dl class="facts">
+        <dt>Phone</dt><dd class="phone"></dd>
+        <dt>Walk</dt><dd class="stance"></dd>
+        <dt>Camera</dt><dd class="camera"></dd>
+        <dt>Robot</dt><dd class="robot"></dd>
+      </dl>
+      <div class="status"></div>
+      <div class="join"><span>Phone address</span><strong class="url"></strong></div>
+      <button class="ko" type="button">Call K.O.</button>
+    </section>
+  </main>
+
+  <footer>
+    <ol id="log"></ol>
+  </footer>
+</body>
+</html>

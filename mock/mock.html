@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mock robot controls</title>
+</head>
+<body style="font:18px system-ui;padding:24px;background:#111;color:#eee">
+  <h1>Mock robot controls</h1>
+  <p>Use these to test the game without a real robot.</p>
+  <p><button id="push" style="font-size:22px;padding:14px 22px">Push the robot over</button></p>
+  <p><button id="reset" style="font-size:22px;padding:14px 22px">Stand it back up</button></p>
+  <pre id="debug" style="font-size:13px;color:#9aa"></pre>
+  <script>
+    const post = (path) => fetch(path, { method: 'POST' });
+    document.getElementById('push').onclick = () => post('/api/mock/push');
+    document.getElementById('reset').onclick = () => post('/api/mock/reset');
+    setInterval(async () => {
+      const value = await (await fetch('/api/mock/debug')).json();
+      document.getElementById('debug').textContent = JSON.stringify(value, null, 2);
+    }, 500);
+  </script>
+</body>
+</html>

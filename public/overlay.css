@@ -1,0 +1,499 @@
+/* Gorino Robot Battle — phone controller overlay. */
+
+/* Hide the Console underneath without stopping it: its scripts keep running. */
+body.gorino-active {
+  overflow: hidden !important;
+  overscroll-behavior: none;
+}
+body.gorino-active > *:not(#gorino-hud):not(#gorino-back) {
+  visibility: hidden !important;
+}
+
+#gorino-back {
+  display: none;
+  position: fixed;
+  right: 12px;
+  bottom: 12px;
+  z-index: 2147483001;
+  padding: 14px 18px;
+  border-radius: 999px;
+  background: #ffcc00;
+  color: #111;
+  font: 700 16px/1 system-ui, -apple-system, "Segoe UI", sans-serif;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 40%);
+  cursor: pointer;
+}
+body:not(.gorino-active) #gorino-back {
+  display: block;
+}
+
+#gorino-hud {
+  --team: #ff3b47;
+  --team-dark: #6d0f16;
+  --stick: min(40vmin, 230px);
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 40%, #1b1f2b, #05060a 70%);
+  color: #fff;
+  font: 600 15px/1.25 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: none;
+}
+#gorino-hud[data-team="blue"] {
+  --team: #2f8cff;
+  --team-dark: #0b2f66;
+}
+#gorino-hud.gx-visible {
+  display: block;
+}
+#gorino-hud [hidden] {
+  display: none !important;
+}
+#gorino-hud [role="button"] {
+  cursor: pointer;
+}
+
+/* Camera */
+#gorino-hud .gx-camera {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+#gorino-hud.gx-has-camera .gx-camera {
+  opacity: 1;
+}
+#gorino-hud .gx-nocam {
+  position: absolute;
+  inset: 30% 20% auto;
+  text-align: center;
+  color: #9aa3b5;
+}
+#gorino-hud.gx-has-camera .gx-nocam {
+  display: none;
+}
+#gorino-hud .gx-nocam-title {
+  font-size: 22px;
+  color: #c9d0dd;
+  margin-bottom: 6px;
+}
+
+/* Top bar */
+#gorino-hud .gx-top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: max(8px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 8px max(12px, env(safe-area-inset-left));
+  background: linear-gradient(rgb(0 0 0 / 70%), rgb(0 0 0 / 0%));
+}
+#gorino-hud .gx-team {
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: var(--team);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+#gorino-hud .gx-phase {
+  flex: 1;
+  text-align: center;
+  font-size: 17px;
+  font-weight: 800;
+  text-shadow: 0 1px 3px #000;
+}
+#gorino-hud .gx-score {
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 1px 3px #000;
+}
+#gorino-hud .gx-menu-button {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: rgb(255 255 255 / 15%);
+  font-size: 22px;
+}
+
+/* Tilt meter */
+#gorino-hud .gx-tilt {
+  position: absolute;
+  top: calc(max(8px, env(safe-area-inset-top)) + 52px);
+  left: 50%;
+  width: min(46vw, 360px);
+  height: 18px;
+  transform: translateX(-50%);
+  border-radius: 9px;
+  background: rgb(0 0 0 / 55%);
+  border: 1px solid rgb(255 255 255 / 25%);
+  overflow: hidden;
+}
+#gorino-hud .gx-tilt-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0;
+  background: linear-gradient(90deg, #2ecc71, #f1c40f 60%, #e74c3c);
+  transition: width 0.15s;
+}
+#gorino-hud .gx-tilt-limit {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  width: 3px;
+  background: #fff;
+}
+#gorino-hud .gx-tilt-text {
+  position: absolute;
+  inset: 0;
+  text-align: center;
+  font-size: 12px;
+  line-height: 18px;
+  text-shadow: 0 1px 2px #000;
+}
+#gorino-hud.gx-danger-tilt .gx-tilt {
+  animation: gx-pulse 0.4s infinite alternate;
+}
+@keyframes gx-pulse {
+  to { box-shadow: 0 0 18px #e74c3c; }
+}
+
+#gorino-hud .gx-opponent,
+#gorino-hud .gx-status,
+#gorino-hud .gx-speed {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 80vw;
+  text-align: center;
+  text-shadow: 0 1px 3px #000;
+  font-size: 13px;
+}
+#gorino-hud .gx-opponent {
+  top: calc(max(8px, env(safe-area-inset-top)) + 76px);
+}
+#gorino-hud .gx-status {
+  bottom: calc(max(8px, env(safe-area-inset-bottom)) + 8px);
+  color: #ffd76a;
+}
+#gorino-hud .gx-speed {
+  bottom: calc(max(8px, env(safe-area-inset-bottom)) + 28px);
+  color: #c9d0dd;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Thumb sticks */
+#gorino-hud .gx-stick {
+  position: absolute;
+  bottom: calc(max(16px, env(safe-area-inset-bottom)) + 16px);
+  width: var(--stick);
+  height: var(--stick);
+  border-radius: 50%;
+  background: rgb(255 255 255 / 10%);
+  border: 3px solid rgb(255 255 255 / 35%);
+  box-shadow: inset 0 0 30px rgb(0 0 0 / 40%);
+}
+#gorino-hud .gx-stick-left {
+  left: max(20px, env(safe-area-inset-left));
+}
+#gorino-hud .gx-stick-right {
+  right: max(20px, env(safe-area-inset-right));
+  border-radius: calc(var(--stick) / 2);
+}
+#gorino-hud .gx-stick.gx-active {
+  border-color: var(--team);
+}
+#gorino-hud .gx-knob {
+  position: absolute;
+  left: 30%;
+  top: 30%;
+  width: 40%;
+  height: 40%;
+  border-radius: 50%;
+  background: var(--team);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 50%), inset 0 -4px 0 var(--team-dark);
+  pointer-events: none;
+}
+#gorino-hud .gx-stick-label {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -22px;
+  text-align: center;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: #c9d0dd;
+  text-shadow: 0 1px 2px #000;
+}
+#gorino-hud.gx-no-sidestep .gx-stick-right {
+  display: none;
+}
+
+/* Stop button */
+#gorino-hud .gx-stop {
+  position: absolute;
+  left: 50%;
+  bottom: calc(max(16px, env(safe-area-inset-bottom)) + 52px);
+  transform: translateX(-50%);
+  width: min(22vmin, 120px);
+  height: min(22vmin, 120px);
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #d91e2b;
+  border: 4px solid #fff;
+  font-size: 20px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 50%);
+}
+#gorino-hud .gx-stop.gx-active {
+  background: #8f0d16;
+  transform: translateX(-50%) scale(0.94);
+}
+
+/* Controls only matter once the robot is in walk mode. */
+#gorino-hud:not(.gx-walking) .gx-stick,
+#gorino-hud:not(.gx-walking) .gx-stop,
+#gorino-hud:not(.gx-walking) .gx-speed,
+#gorino-hud:not(.gx-walking) .gx-status {
+  display: none;
+}
+#gorino-hud.gx-locked .gx-stick {
+  opacity: 0.35;
+}
+
+/* Big banner: countdown, FIGHT, K.O. Centred above the STOP button. */
+#gorino-hud .gx-banner {
+  position: absolute;
+  inset: calc(max(8px, env(safe-area-inset-top)) + 92px) 0 40% 0;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  text-align: center;
+}
+#gorino-hud.gx-show-banner.gx-walking .gx-banner {
+  display: flex;
+}
+#gorino-hud .gx-banner-big {
+  font-size: min(24vmin, 200px);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  color: #fff;
+  -webkit-text-stroke: 3px #000;
+  text-shadow: 0 6px 0 var(--team-dark), 0 10px 30px rgb(0 0 0 / 70%);
+  animation: gx-pop 0.35s ease-out;
+}
+#gorino-hud[data-phase="ko"] .gx-banner-big {
+  font-size: min(20vmin, 160px);
+}
+#gorino-hud[data-result="win"] .gx-banner-big {
+  color: #ffd400;
+}
+#gorino-hud[data-result="lose"] .gx-banner-big {
+  color: #ff5260;
+}
+#gorino-hud .gx-banner-small {
+  margin-top: 12px;
+  font-size: 20px;
+  text-shadow: 0 2px 4px #000;
+}
+@keyframes gx-pop {
+  from { transform: scale(1.6); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+/* Setup card (before the robot is in walk mode) */
+#gorino-hud .gx-setup {
+  position: absolute;
+  inset: calc(max(8px, env(safe-area-inset-top)) + 96px) 0 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  overflow-y: auto;
+  padding: 0 16px 24px;
+  touch-action: pan-y;
+}
+#gorino-hud .gx-setup-banner {
+  margin: -4px 0 10px;
+  padding: 10px;
+  border-radius: 10px;
+  background: rgb(255 255 255 / 10%);
+  text-align: center;
+  font-size: 22px;
+  font-weight: 900;
+}
+#gorino-hud .gx-setup-banner:empty {
+  display: none;
+}
+#gorino-hud[data-result="win"] .gx-setup-banner { color: #ffd400; }
+#gorino-hud[data-result="lose"] .gx-setup-banner { color: #ff5260; }
+#gorino-hud .gx-walks,
+#gorino-hud .gx-extras {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+#gorino-hud .gx-extras {
+  margin-top: 8px;
+}
+#gorino-hud .gx-extras-note {
+  display: none;
+  margin-top: 8px;
+  color: #9aa3b5;
+  font-size: 13px;
+}
+/* Changing stance tips the body far enough to look like a fall, so only between rounds. */
+#gorino-hud.gx-in-round .gx-extras {
+  display: none;
+}
+#gorino-hud.gx-in-round .gx-extras-note {
+  display: block;
+}
+#gorino-hud.gx-walking .gx-setup {
+  display: none;
+}
+#gorino-hud .gx-setup-card {
+  width: min(520px, 100%);
+  padding: 18px;
+  border-radius: 16px;
+  background: rgb(10 12 20 / 88%);
+  border: 1px solid rgb(255 255 255 / 15%);
+  box-shadow: 0 10px 40px rgb(0 0 0 / 50%);
+}
+#gorino-hud .gx-setup-title {
+  font-size: 22px;
+  font-weight: 800;
+  margin-bottom: 6px;
+}
+#gorino-hud .gx-setup-text,
+#gorino-hud .gx-setup-hint {
+  color: #b8c0cf;
+  font-weight: 500;
+  margin-bottom: 12px;
+}
+#gorino-hud .gx-setup-hint {
+  margin: 12px 0 0;
+  font-size: 13px;
+}
+#gorino-hud .gx-walk,
+#gorino-hud .gx-extra,
+#gorino-hud .gx-finish {
+  padding: 16px;
+  border-radius: 12px;
+  text-align: center;
+}
+#gorino-hud .gx-walk {
+  flex: 1 1 200px;
+  background: var(--team);
+  font-size: 18px;
+  font-weight: 800;
+  box-shadow: inset 0 -4px 0 var(--team-dark);
+}
+#gorino-hud .gx-extra {
+  flex: 1 1 200px;
+  padding: 10px 12px;
+  background: rgb(255 255 255 / 12%);
+  font-size: 13px;
+  font-weight: 600;
+}
+#gorino-hud .gx-finish {
+  margin-top: 8px;
+}
+#gorino-hud .gx-finish {
+  background: #ffcc00;
+  color: #111;
+  font-weight: 800;
+}
+#gorino-hud .gx-setup-status {
+  min-height: 1.25em;
+  margin-top: 8px;
+  color: #ffd76a;
+}
+
+/* Menu */
+#gorino-hud .gx-menu {
+  position: absolute;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: rgb(0 0 0 / 60%);
+}
+#gorino-hud .gx-menu.gx-open {
+  display: flex;
+}
+#gorino-hud .gx-menu-card {
+  width: min(420px, 90vw);
+  padding: 12px;
+  border-radius: 16px;
+  background: #151925;
+}
+#gorino-hud .gx-menu-item {
+  padding: 16px;
+  margin: 6px 0;
+  border-radius: 10px;
+  background: rgb(255 255 255 / 8%);
+  text-align: center;
+}
+#gorino-hud .gx-menu-item.gx-danger {
+  color: #ff7b85;
+}
+#gorino-hud .gx-menu-help {
+  padding: 8px;
+  color: #9aa3b5;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* Short landscape phones: keep the setup card on one screen. */
+@media (max-height: 500px) {
+  #gorino-hud .gx-setup-card {
+    width: min(640px, 100%);
+    padding: 12px 14px;
+  }
+  #gorino-hud .gx-setup-title {
+    font-size: 18px;
+    margin-bottom: 2px;
+  }
+  #gorino-hud .gx-setup-text {
+    font-size: 13px;
+    margin-bottom: 8px;
+  }
+  #gorino-hud .gx-walk {
+    padding: 12px;
+    font-size: 16px;
+  }
+  #gorino-hud .gx-setup-hint {
+    margin-top: 8px;
+    font-size: 12px;
+  }
+}
+
+/* Portrait phones: stack the sticks a little higher and shrink the stop button. */
+@media (orientation: portrait) {
+  #gorino-hud {
+    --stick: min(42vw, 200px);
+  }
+  #gorino-hud .gx-stop {
+    bottom: calc(max(16px, env(safe-area-inset-bottom)) + var(--stick) + 40px);
+  }
+  #gorino-hud .gx-score {
+    display: none;
+  }
+}

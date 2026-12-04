@@ -1,0 +1,6 @@
+body { font: 15px/1.4 system-ui, sans-serif; margin: 0; padding: 16px; background: #f5f6f8; color: #111; }
+.panel { background: #fff; border-radius: 10px; padding: 16px; margin-bottom: 16px; }
+.skill-list { min-width: 280px; }
+.actions { margin: 10px 0; display: flex; gap: 8px; }
+.walk-speed label, .walk-speed input { display: block; }
+.notice { color: #8a5a00; }

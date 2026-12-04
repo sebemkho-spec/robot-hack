@@ -1,0 +1,16 @@
+{
+  "name": "gorino-robot-battle",
+  "version": "1.0.0",
+  "description": "Phone-controlled robot battle game for two Gorino M3.2 robots, built on the Onboard Web Console.",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node server.mjs --config config.json",
+    "mock:red": "node mock/mock-console.mjs --port 9001 --name Red",
+    "mock:blue": "node mock/mock-console.mjs --port 9002 --name Blue",
+    "demo": "node demo.mjs"
+  }
+}

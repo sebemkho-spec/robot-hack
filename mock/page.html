@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="console-instance" content="<!-- console-instance -->">
+  <meta name="media-origin" content="<!-- media-origin -->">
+  <meta name="recorder-origin" content="">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Onboard Operator Console (mock: <!-- name -->)</title>
+  <link rel="stylesheet" href="/console.css">
+  <script src="/console.js" defer></script>
+</head>
+<body data-task-configured="true">
+  <header><h1>Operator Console <small>(mock robot: <!-- name -->)</small></h1></header>
+  <main>
+    <!-- Same ids and structure as apps/operator-console/web/walk.html -->
+    <section class="panel" aria-labelledby="walk-title" id="walk-actions">
+      <h2 id="walk-title">Skills</h2>
+      <select id="walk-action" class="skill-list" aria-label="Skill" size="4" disabled></select>
+      <div class="actions">
+        <button id="walk-start" type="button" disabled>Run skill</button>
+        <button id="walk-speed-zero" class="stop-primary" type="button" hidden disabled>Stop</button>
+        <button id="walk-stop" class="secondary" type="button" hidden disabled>Cancel skill</button>
+      </div>
+      <p id="walk-status" class="notice run-status" role="status" hidden></p>
+      <section id="walk-speed" class="walk-speed" tabindex="0" aria-labelledby="walk-speed-title" hidden>
+        <h3 id="walk-speed-title">Walk speed</h3>
+        <label for="walk-speed-forward">Forward (m/s)</label>
+        <input id="walk-speed-forward" type="range" step="any" disabled>
+        <output for="walk-speed-forward"></output>
+        <label for="walk-speed-lateral">Lateral (m/s)</label>
+        <input id="walk-speed-lateral" type="range" step="any" disabled>
+        <output for="walk-speed-lateral"></output>
+        <label for="walk-speed-yaw">Turn (rad/s)</label>
+        <input id="walk-speed-yaw" type="range" step="any" disabled>
+        <output for="walk-speed-yaw"></output>
+        <p id="walk-speed-adopted"></p>
+        <p id="walk-speed-status" role="status"></p>
+      </section>
+    </section>
+    <section class="panel">
+      <h2>Devices and sensors</h2>
+      <p>Body XYZ (unit vector) <strong id="body-motion-gravity">—</strong></p>
+    </section>
+  </main>
+</body>
+</html>
