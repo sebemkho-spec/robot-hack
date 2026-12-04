@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Automated browser checks for Gorino Robot Battle, using two pretend robots.
 #
-#   pip install playwright && python3 -m playwright install chromium
+#   python3 -m venv .venv && source .venv/bin/activate
+#   pip install playwright && python -m playwright install chromium
 #   bash tests/run_tests.sh
 #
 # Needs Node.js 18+, Python 3 with Playwright, and openssl. Uses ports 8080-8082,

@@ -11,6 +11,8 @@ Blue phone ──┘          │               └──> Blue robot's Web Cons
                         └──> scoreboard on a big screen
 ```
 
+**Testing or fixing this? Start with [HANDOFF.md](HANDOFF.md).**
+
 The game runs on a laptop. Each phone opens the robot's **real Onboard Web Console** through
 the game server, with a game screen drawn on top. The game screen presses the Console's own
 buttons and sliders, so every safety check in the Console and the robot still applies.
@@ -270,7 +272,8 @@ live updates, like Colab's port viewer.
 ## Run the automated tests
 
 ```sh
-pip install playwright && python3 -m playwright install chromium
+python3 -m venv .venv && source .venv/bin/activate
+pip install playwright && python -m playwright install chromium
 bash tests/run_tests.sh
 ```
 
