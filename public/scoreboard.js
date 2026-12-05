@@ -97,8 +97,9 @@
       pip.className = index < player.score ? 'pip won' : 'pip';
       return pip;
     }));
-    get('.state').textContent = !player.connected ? 'PHONE OFFLINE' : player.down ? 'DOWN!' : player.ready ? 'READY' : 'GETTING READY';
-    get('.state').dataset.state = !player.connected ? 'offline' : player.down ? 'down' : player.ready ? 'ready' : 'waiting';
+    const mood = !player.connected ? 'offline' : player.down ? 'down' : player.charging ? 'charging' : player.ready ? 'ready' : 'waiting';
+    get('.state').textContent = { offline: 'PHONE OFFLINE', down: 'DOWN!', charging: 'CHARGING!', ready: 'READY', waiting: 'GETTING READY' }[mood];
+    get('.state').dataset.state = mood;
     const limit = state.koTiltDegrees;
     const shownMax = Math.max(90, limit * 1.4);
     get('.tilt-fill').style.width = `${Math.min(100, ((player.tilt ?? 0) / shownMax) * 100)}%`;

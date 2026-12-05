@@ -139,6 +139,7 @@ for (const [id, settings] of Object.entries(config.players)) {
     connected: false,
     ready: false,
     driving: false,
+    charging: false,
     status: '',
     stance: '',
     camera: '',
@@ -300,6 +301,7 @@ function publicState(viewer) {
       connected: p.connected,
       ready: p.ready,
       driving: p.driving,
+      charging: p.connected && p.charging,
       status: p.status,
       stance: p.stance,
       camera: p.camera,
@@ -558,6 +560,7 @@ async function gameRoute(player, req, res, url) {
     player.gravity = gravity;
     player.ready = Boolean(report.ready);
     player.driving = Boolean(report.driving);
+    player.charging = Boolean(report.charging);
     player.status = String(report.status ?? '').slice(0, 160);
     player.stance = String(report.stance ?? '').slice(0, 60);
     player.camera = String(report.camera ?? '').slice(0, 40);

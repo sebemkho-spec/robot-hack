@@ -264,14 +264,59 @@ body:not(.gorino-active) #gorino-back {
   transform: translateX(-50%) scale(0.94);
 }
 
+/* CHARGE button: right of STOP */
+#gorino-hud .gx-charge {
+  position: absolute;
+  left: calc(50% + min(11vmin, 60px) + 18px);
+  bottom: calc(max(16px, env(safe-area-inset-bottom)) + 52px + min(11vmin, 60px) - 28px);
+  width: 118px;
+  height: 56px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 28px;
+  background: #3a2c00;
+  border: 3px solid #ffcc00;
+  color: #111;
+  font-size: 18px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 50%);
+}
+#gorino-hud .gx-charge-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 100%;
+  background: linear-gradient(90deg, #ff9500, #ffcc00);
+}
+#gorino-hud .gx-charge-label {
+  position: relative;
+  z-index: 1;
+}
+#gorino-hud .gx-charge.gx-cooling {
+  border-color: #6b5a1f;
+  color: #ffe9a3;
+}
+#gorino-hud .gx-charge.gx-cooling .gx-charge-fill {
+  background: #6b5a1f;
+}
+#gorino-hud .gx-charge.gx-charging {
+  animation: gx-charge-glow 0.25s infinite alternate;
+}
+@keyframes gx-charge-glow {
+  to { box-shadow: 0 0 28px #ffb300, 0 0 8px #fff; }
+}
+
 /* Controls only matter once the robot is in walk mode. */
 #gorino-hud:not(.gx-walking) .gx-stick,
 #gorino-hud:not(.gx-walking) .gx-stop,
+#gorino-hud:not(.gx-walking) .gx-charge,
 #gorino-hud:not(.gx-walking) .gx-speed,
 #gorino-hud:not(.gx-walking) .gx-status {
   display: none;
 }
-#gorino-hud.gx-locked .gx-stick {
+#gorino-hud.gx-locked .gx-stick,
+#gorino-hud.gx-locked .gx-charge {
   opacity: 0.35;
 }
 
@@ -492,6 +537,11 @@ body:not(.gorino-active) #gorino-back {
   }
   #gorino-hud .gx-stop {
     bottom: calc(max(16px, env(safe-area-inset-bottom)) + var(--stick) + 40px);
+  }
+  #gorino-hud .gx-charge {
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: calc(max(16px, env(safe-area-inset-bottom)) + var(--stick) + 40px + min(22vmin, 120px) + 14px);
   }
   #gorino-hud .gx-score {
     display: none;

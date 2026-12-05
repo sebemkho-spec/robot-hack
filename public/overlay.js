@@ -57,6 +57,7 @@
     <div class="gx-stick gx-stick-left" aria-label="Move and turn"><div class="gx-stick-label">MOVE · TURN</div><div class="gx-knob"></div></div>
     <div class="gx-stick gx-stick-right" aria-label="Step sideways"><div class="gx-stick-label">SIDESTEP</div><div class="gx-knob"></div></div>
     <div class="gx-stop" role="button">STOP</div>
+    <div class="gx-charge" role="button"><span class="gx-charge-label">CHARGE</span><span class="gx-charge-fill"></span></div>
     <div class="gx-speed"></div>
     <div class="gx-banner"><div class="gx-banner-big"></div><div class="gx-banner-small"></div></div>
     <div class="gx-setup">
@@ -78,7 +79,7 @@
         <div class="gx-menu-item" data-action="console" role="button">Show the robot's full Console</div>
         <div class="gx-menu-item gx-danger" data-action="cancel" role="button">Cancel the robot's run</div>
         <div class="gx-menu-item" data-action="close" role="button">Close menu</div>
-        <div class="gx-menu-help">Steer: left stick = forward/back and turn. Right stick = step sideways. Keyboard: W A S D, Q E, Space.</div>
+        <div class="gx-menu-help">Steer: left stick = forward/back and turn. Right stick = step sideways. CHARGE = full speed ahead for 1.5 s. Keyboard: W A S D, Q E, C = charge, Space = stop.</div>
       </div>
     </div>
   `;
@@ -94,6 +95,7 @@
     nocam: q('.gx-nocam'), nocamText: q('.gx-nocam-text'), team: q('.gx-team'), phase: q('.gx-phase'),
     score: q('.gx-score'), menuButton: q('.gx-menu-button'), tiltFill: q('.gx-tilt-fill'), tiltLimit: q('.gx-tilt-limit'),
     tiltText: q('.gx-tilt-text'), opponent: q('.gx-opponent'), status: q('.gx-status'), stop: q('.gx-stop'),
+    charge: q('.gx-charge'), chargeLabel: q('.gx-charge-label'), chargeFill: q('.gx-charge-fill'),
     speed: q('.gx-speed'), banner: q('.gx-banner'), bannerBig: q('.gx-banner-big'), bannerSmall: q('.gx-banner-small'),
     setup: q('.gx-setup'), setupBanner: q('.gx-setup-banner'), walks: q('.gx-walks'), extras: q('.gx-extras'), finish: q('.gx-finish'),
     setupStatus: q('.gx-setup-status'), menu: q('.gx-menu'), back,
@@ -225,6 +227,11 @@
       if (!event.repeat) emergencyStop();
       return;
     }
+    if (event.code === 'KeyC') {
+      event.preventDefault();
+      if (!event.repeat) startCharge();
+      return;
+    }
     if (KEY_CODES.includes(event.code)) {
       event.preventDefault();
       keys.add(event.code);
@@ -291,9 +298,48 @@
 
   function emergencyStop() {
     stopHeld = true;
+    chargeUntil = 0;
     el.stop.classList.add('gx-active');
     sendZero();
   }
+
+  // CHARGE: full forward speed for a moment, still steerable with the left stick, then a
+  // cooldown. It can't go faster than the robot's installed speed limit: it just puts the
+  // robot's top speed on one button.
+  const CHARGE_MS = 1500;
+  const CHARGE_COOLDOWN_MS = 6000;
+  let chargeUntil = 0;
+  let chargeReadyAt = 0;
+
+  const charging = () => performance.now() < chargeUntil;
+
+  function startCharge() {
+    const now = performance.now();
+    if (!walking() || !canMove() || now < chargeReadyAt) return false;
+    chargeUntil = now + CHARGE_MS;
+    chargeReadyAt = now + CHARGE_MS + CHARGE_COOLDOWN_MS;
+    buzz(80);
+    return true;
+  }
+  tap(el.charge, () => startCharge());
+
+  function renderCharge() {
+    const now = performance.now();
+    const ready = now >= chargeReadyAt;
+    el.charge.classList.toggle('gx-charging', charging());
+    el.charge.classList.toggle('gx-cooling', !charging() && !ready);
+    if (charging()) {
+      el.chargeLabel.textContent = 'GO!';
+      el.chargeFill.style.width = `${((chargeUntil - now) / CHARGE_MS) * 100}%`;
+    } else if (!ready) {
+      el.chargeLabel.textContent = `${Math.ceil((chargeReadyAt - now) / 1000)}s`;
+      el.chargeFill.style.width = `${(1 - (chargeReadyAt - now) / CHARGE_COOLDOWN_MS) * 100}%`;
+    } else {
+      el.chargeLabel.textContent = 'CHARGE';
+      el.chargeFill.style.width = '100%';
+    }
+  }
+  setInterval(renderCharge, 100);
   el.stop.addEventListener('pointerdown', (event) => {
     event.preventDefault();
     emergencyStop();
@@ -313,7 +359,12 @@
 
   function drive() {
     if (!walking()) return;
-    const { forward, turn, side } = canMove() ? stickInput() : { forward: 0, turn: 0, side: 0 };
+    if (!canMove()) chargeUntil = 0;
+    let { forward, turn, side } = canMove() ? stickInput() : { forward: 0, turn: 0, side: 0 };
+    if (charging()) {
+      forward = 1;
+      side = 0;
+    }
     // Positive yaw turns left and positive lateral steps left (right-hand rule, Z up),
     // so pushing a stick right asks for negative values.
     const target = {
@@ -452,6 +503,7 @@
           status: consoleStatus(),
           stance: walking() ? selected : '',
           camera: cameraLive ? 'live' : mediaOrigin ? 'waiting' : 'none',
+          charging: charging(),
         }),
       });
     } catch {

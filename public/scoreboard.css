@@ -112,6 +112,7 @@ main {
 .state[data-state="waiting"] { color: #f1c40f; }
 .state[data-state="offline"] { color: var(--muted); }
 .state[data-state="down"] { color: #ff5260; }
+.state[data-state="charging"] { color: #ffb300; text-shadow: 0 0 18px rgb(255 179 0 / 60%); }
 
 .tilt-bar {
   position: relative;

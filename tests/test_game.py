@@ -122,6 +122,28 @@ with sync_playwright() as p:
     red.keyboard.up("w")
     wait_until(lambda: debug(9001)["command"]["forward"] == 0, 4)
 
+    # --- CHARGE: full speed ahead for 1.5 s, then a cooldown
+    red.click("#gorino-hud .gx-charge")
+    ch = wait_until(lambda: debug(9001)["command"]["forward"] >= 0.6 - 1e-9, 3)
+    check("CHARGE drives at full forward speed with no stick", bool(ch), str(debug(9001)["command"]))
+    sbc = wait_until(lambda: board.inner_text("[data-player=red] .state") == "CHARGING!", 3)
+    check("scoreboard shows CHARGING!", bool(sbc), board.inner_text("[data-player=red] .state"))
+    end = wait_until(lambda: debug(9001)["command"]["forward"] == 0, 4)
+    check("CHARGE ends by itself", bool(end), str(debug(9001)["command"]))
+    red.click("#gorino-hud .gx-charge")
+    time.sleep(1.0)
+    cool = debug(9001)["command"]["forward"] == 0 and red.inner_text("#gorino-hud .gx-charge").strip().endswith("s")
+    check("CHARGE has a cooldown", cool, red.inner_text("#gorino-hud .gx-charge"))
+    wait_until(lambda: red.inner_text("#gorino-hud .gx-charge").strip() == "CHARGE", 8)
+    red.keyboard.press("c")
+    wait_until(lambda: debug(9001)["command"]["forward"] > 0.3, 3)
+    red.keyboard.down("Space")
+    stc = wait_until(lambda: debug(9001)["command"]["forward"] == 0, 3)
+    check("STOP cancels a CHARGE", bool(stc), str(debug(9001)["command"]))
+    red.keyboard.up("Space")
+    time.sleep(1.6)
+    check("cancelled CHARGE stays stopped", debug(9001)["command"]["forward"] == 0, str(debug(9001)["command"]))
+
     # --- blue: quadrupedal walk refused until stance changes
     blue.bring_to_front()
     blue.wait_for_function("document.querySelectorAll('#gorino-hud .gx-walk').length == 2", timeout=5000)

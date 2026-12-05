@@ -98,7 +98,8 @@ You need no `npm install`. The game uses only Node.js itself.
    - `http://localhost:8081`: the Red controller
    - `http://localhost:8082`: the Blue controller
 3. **Red tab:** click **READY · Bipedal Walk**. Drive with **W A S D**, step sideways with
-   **Q E**, and stop with **Space**. Mouse-drag on the sticks works too.
+   **Q E**, charge with **C** (or the CHARGE button), and stop with **Space**. Mouse-drag on
+   the sticks works too.
 4. **Blue tab:** click **READY · Quadrupedal Walk**. It should *fail* with "the robot is not in
    the quadrupedal pose". That's correct. Click **Change stance: Bipedal to Quadrupedal**, wait,
    click **Finish current run**, then **READY · Quadrupedal Walk** again.
@@ -122,11 +123,12 @@ pip install playwright && python -m playwright install chromium
 bash tests/run_tests.sh
 ```
 
-You should see **`33/33 checks passed`** and **`12/12 proxy checks passed`**.
+You should see **`39/39 checks passed`** and **`12/12 proxy checks passed`**.
 Screenshots go to the folder the script prints.
 
 **What the tests cover:**
 - READY, steering, sidestep and STOP
+- CHARGE: full speed, steering, ending by itself, the cooldown, and STOP cancelling it
 - stance changes, and the stance lock during rounds
 - the camera
 - the countdown lock, automatic and referee K.O., and scoring
@@ -169,7 +171,8 @@ skill. **Do Walk speed sliders appear?** If not, the profile has no hand-driven 
 | 5 | Walk hard and watch the tilt on the scoreboard | Note the **biggest number**. It should stay well below 55 |
 | 6 | Restart the server with `--ko-degrees 5`, start a round, walk | The game calls K.O. within a second |
 | 7 | ☰ → Cancel the robot's run | The robot goes back on its stand; READY works again |
-| 8 | Change stance between rounds, then READY · Quadrupedal Walk | Walks on all fours |
+| 8 | Tap CHARGE | Full speed ahead for 1.5 s, then it stops by itself. Note how fast it actually gets (the robot's acceleration limit may cap it) |
+| 8b | Change stance between rounds, then READY · Quadrupedal Walk | Expected to **fail** in the simulator (ending a run puts the robot back on its two-legged stand). Try the organizers' four-legged profile instead (see problem 13) |
 | 9 | Drive for a minute | Note the **delay** between stick and movement |
 
 **Bring back:**
@@ -196,8 +199,8 @@ skill. **Do Walk speed sliders appear?** If not, the profile has no hand-driven 
    - check the camera
    - check that the tilt number moves on the scoreboard
    - press **Call K.O.**
-4. After a fall, stand the robot up. Check that the phone can get back to READY (see problem 6
-   in section 8).
+4. After a fall, the robot's motors are off. Hold it still in its starting pose, and check that
+   the phone can get back to READY (see problem 6 in section 8).
 5. **Then both robots:** gentle pushes first, full matches last.
 
 **Settings you may need** (all in `config.json`):
@@ -225,6 +228,8 @@ Ordered by how likely it is. The file and function names point to where to look.
 | 10 | The robot stops when the phone sleeps | Working as intended: the Console withdraws the run when the tab hides | Turn off auto-lock on the phones |
 | 11 | iPhone quirks | iPhone Safari has no vibration and no full screen. The camera needs iOS 16.4+ | `overlay.js` → `startCamera()`, the fullscreen menu item |
 | 12 | Colab stops, or the links won't open | Colab's free tier can stop web-page use, and the links only work in your own signed-in Chrome | Use a Linux PC for long tests |
+| 13 | Change stance doesn't lead to a working four-legged walk | Every skill run starts with the motors off and ends with them off. In the simulator, ending a run (Cancel) snaps the robot back to its starting stand. So a transition can't hand over smoothly to the next walk | Start the robot in its four-legged pose (or use the organizers' four-legged simulator profile) and tap READY · Quadrupedal Walk. For the same reason, **moves that chain skills mid-fight (like a "dive") can't work** |
+| 14 | CHARGE feels weak | It can't beat the robot's installed top speed, and the robot's acceleration limit may stop it reaching that speed within 1.5 s | `overlay.js` → `CHARGE_MS` and `CHARGE_COOLDOWN_MS` |
 
 ## 9. How to fix things
 
@@ -256,7 +261,7 @@ Logs/screenshots:         (game server terminal, Chrome DevTools, /content/gorin
 1. **Move the robot only through the Console's own controls.** Don't call Robot Control or Skill
    Execution directly, and don't add new ways to make the robot move.
 2. **Keep every stop:**
-   - STOP beats the sticks
+   - STOP beats the sticks and cancels a CHARGE
    - controls are locked during the countdown
    - speed goes to zero after a K.O.
    - the Console stops the robot when the phone tab is hidden. Don't block `visibilitychange`
@@ -307,9 +312,11 @@ Architecture:
   Cancel skill, and #walk-status / #walk-speed-status hold messages. #body-motion-gravity holds
   the "x, y, z" tilt text. The camera uses the Console's own worker:
   new Worker('/camera-worker.js') with {canvas, consoleInstance, mediaOrigin}.
+  A CHARGE button sets full forward speed for 1.5 s (6 s cooldown) through the same sliders.
+  Every skill run starts and ends with the motors off, so skills can't be chained mid-fight.
 - public/scoreboard.*: the referee screen. mock/: a pretend robot and Console with the same
   element ids, Host/Origin checks and security policy. tests/run_tests.sh: Playwright tests
-  (33 game checks + 12 behind an HTTPS front end). They must all pass.
+  (39 game checks + 12 behind an HTTPS front end). They must all pass.
 
 Hard rules:
 1. Never move the robot except through the Console's own controls. No direct calls to
@@ -354,7 +361,7 @@ guessing.
 ## 14. Done checklist
 
 - [ ] The demo works on your laptop
-- [ ] Tests pass (33 + 12)
+- [ ] Tests pass (39 + 12)
 - [ ] Simulator checklist passes. Max walking tilt: ___° · Delay: ___ s
 - [ ] Each real robot: READY, the sticks, STOP, the phone-lock stop, camera, tilt, READY after a fall
 - [ ] A full two-robot match, from Start round to the match winner

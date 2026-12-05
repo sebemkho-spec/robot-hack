@@ -11,6 +11,8 @@ Blue phone ──┘          │               └──> Blue robot's Web Cons
                         └──> scoreboard on a big screen
 ```
 
+![The phone controller and the scoreboard](screenshots/ui-overview.png)
+
 **Testing or fixing this? Start with [HANDOFF.md](HANDOFF.md).** Wondering whether the robots can really
 knock each other over? See [PHYSICS.md](PHYSICS.md).
 
@@ -40,7 +42,7 @@ It starts two pretend robots plus the game server, and prints three addresses:
 | `http://<laptop>:8082` | the Blue player's phone |
 
 On a laptop you can use the keyboard instead of a phone: **W A S D** to move and turn, **Q E**
-to step sideways, **Space** to stop. To knock a pretend robot over, open
+to step sideways, **C** to charge, **Space** to stop. To knock a pretend robot over, open
 `http://127.0.0.1:9001/mock` (Red) or `http://127.0.0.1:9002/mock` (Blue).
 
 ## 2. Test in the MuJoCo simulator first
@@ -117,7 +119,7 @@ while the phone drives, but don't press its buttons: the phone owns the run.
 | 6 | Restart the server with `--ko-degrees 5`, press **Start round**, walk hard | The game calls K.O. within a second (try 3 if nothing happens) |
 | 7 | ☰ → **Cancel the robot's run** | The robot goes back on its stand, and READY works again |
 | 8 | Lock the phone while walking | The robot stops |
-| 9 | Between rounds: **Change stance**, then **READY · Quadrupedal Walk** | The robot walks on all fours |
+| 9 | Tap **CHARGE** | The robot goes full speed ahead for 1.5 s, then stops by itself |
 | 10 | Drive around | Feel how long the robot takes to react, and practise with that delay |
 
 **What the simulator can't test**
@@ -177,14 +179,17 @@ Or copy `config.example.json` to `config.json`, edit it, and run `node server.mj
 - Each player's phone: their own address (Red is `:8081`, Blue is `:8082`).
   Turn the phone sideways.
 
-**Step 4: get ready.** Stand each robot up, then on the phone tap **READY · Bipedal Walk**
-(or the four-legged walk; use **Change stance** first if the robot needs to switch). The
-controls appear once the robot is in walk mode. Players can drive around freely to line up.
+**Step 4: get ready.** Every skill on this robot starts with its motors off and ends with
+them off. So hold each robot still in its starting pose (or put it on its stand), then tap
+**READY · Bipedal Walk** on the phone. The motors switch on, the robot starts walking in
+place, and you can let go. For a four-legged fight, start the robot in its four-legged pose
+and tap **READY · Quadrupedal Walk** (see "Stance" below). Players can drive around freely to
+line up.
 
 **Step 5: fight.** The referee presses **Start round** on the big screen. Controls lock for
 the 3-2-1 countdown, then unlock at **FIGHT!** When a robot tips over, the round ends
-automatically and the phones show **YOU WIN!** or **K.O.** Stand the fallen robot back up,
-tap READY again, and start the next round.
+automatically and the phones show **YOU WIN!** or **K.O.** The fallen robot's motors switch
+off. Hold it in its starting pose again, tap READY, and start the next round.
 
 ## Controls
 
@@ -193,7 +198,8 @@ tap READY again, and start the next round.
 | Left stick up / down | W / S | walk forward / back |
 | Left stick left / right | A / D | turn |
 | Right stick | Q / E | step sideways (hidden if this walk can't) |
-| **STOP** (hold) | Space | stop right now, even if a stick is pushed |
+| **CHARGE** | C | full speed straight ahead for 1.5 s (still steerable), then a 6 s cooldown |
+| **STOP** (hold) | Space | stop right now, even if a stick is pushed (also cancels a charge) |
 | ☰ → Show full Console | | the robot's normal Console, for fixing problems |
 | ☰ → Cancel the robot's run | | ends walk mode |
 
@@ -205,8 +211,14 @@ fastest speed that robot's profile allows.
 The game reads the robot's body tilt from the Console's **Body XYZ** gravity reading. At
 **FIGHT!** it remembers how each robot is standing. If a robot then tips more than **55°**
 from that for **0.6 s**, it is down. Measuring from the fight-start pose means two-legged
-and four-legged stances both work. Switching stance tips the body about as much as a fall,
-so the phone only offers **Change stance** between rounds.
+and four-legged stances both work.
+
+**Stance.** The phone only offers **Change stance** between rounds, because the switch tips the
+body about as much as a fall. Changing stance may not chain smoothly into a four-legged walk:
+every run ends with the motors off, and in the simulator ending a run puts the robot back on
+its two-legged stand. The reliable way to fight on all fours is to start the robot in its
+four-legged pose (or use the organizers' four-legged simulator profile) and tap
+**READY · Quadrupedal Walk**.
 
 If the scoreboard says **"no body sensor on this Console"**, that robot's Console isn't
 showing body readings. On the board this needs `body_feedback: true` on the Console's
@@ -264,8 +276,8 @@ Control observation socket. Until then, the referee uses **Call K.O.**
 
 No npm packages are needed.
 
-**Tested:** 33 automated browser checks against the pretend robots: steering, sidestep,
-STOP, stance changes, camera, countdown lock, automatic and referee K.O., scoring, and the
+**Tested:** 39 automated browser checks against the pretend robots: steering, sidestep,
+STOP, CHARGE, stance changes, camera, countdown lock, automatic and referee K.O., scoring, and the
 phone-lock safety stop. Another 12 checks run the game behind an HTTPS front end that blocks
 live updates, like Colab's port viewer.
 **Not yet tested on real Gorino hardware.** Do Step 1 on each robot early.
@@ -279,8 +291,9 @@ bash tests/run_tests.sh
 ```
 
 It starts two pretend robots and the game, then drives phones and the scoreboard in a
-hidden browser: 33 game checks, plus 12 behind an HTTPS front end like Colab's.
+hidden browser: 39 game checks, plus 12 behind an HTTPS front end like Colab's.
 
 ## Screenshots
 
-`screenshots/` shows the phone while driving, the win and K.O. screens, and the scoreboard (taken with the pretend robots).
+`screenshots/` shows a labelled overview of both screens (`ui-overview.png`), the phone while
+charging, the win and K.O. screens, and the scoreboard (taken with the pretend robots).
