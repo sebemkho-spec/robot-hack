@@ -211,7 +211,7 @@ const consoleServer = http.createServer(async (req, res) => {
   }
   if (!checkRequest(req, { lane: false })) {
     console.log(`[${NAME}] REJECTED ${req.method} ${url.pathname} host=${req.headers.host} origin=${req.headers.origin}`);
-    return reply(res, 403, { detail: 'This request is not from the Console origin.' });
+    return reply(res, 403, { detail: 'The request must come from this console.' });
   }
   if (req.method !== 'GET' && req.headers['x-console-instance'] !== instance) {
     return reply(res, 409, { detail: 'Reload this Console tab.' }, { 'X-Console-Changed': 'true' });
@@ -308,7 +308,7 @@ const laneServer = http.createServer((req, res) => {
   }
   if (!checkRequest(req, { lane: true })) {
     console.log(`[${NAME}] REJECTED lane ${req.method} ${req.url} host=${req.headers.host} origin=${req.headers.origin}`);
-    return reply(res, 403, { detail: 'This request is not from the Console origin.' });
+    return reply(res, 403, { detail: 'The request must come from this console.' });
   }
   const cors = { 'Access-Control-Allow-Origin': consoleOrigin };
   if (req.headers['x-console-instance'] !== instance) {

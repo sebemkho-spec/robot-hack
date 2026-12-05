@@ -253,7 +253,7 @@ Control observation socket. Until then, the referee uses **Call K.O.**
 | --- | --- |
 | "Can't reach the Red robot" | Check the address you gave `--red`, and that the robot's Console is running. |
 | Controls never appear after READY | Read the yellow message. Usually the robot isn't in the right pose for that walk, or a previous run needs **Finish current run**. Open ☰ → Show full Console for details. |
-| "This request is not from the Console origin" | The Console was started with `--public-origin`. Put that origin in `consoleOrigin`. |
+| "The request must come from this console." | The Console checks the request's Host and Origin. Use the exact address the Console listens on, and if it was started with `--public-origin`, put that origin in `consoleOrigin`. |
 | "No camera" on the real robot | The robot's Console needs `--camera-preview`. Check the camera row in its Devices list. |
 | Phone shows offline on the scoreboard | The phone must stay on the game page with the screen on. |
 | The robot's address starts with `https://` and you get a certificate error | Set `tls.caFile` to the robot's certificate. Last resort: `tls.insecure: true`. |

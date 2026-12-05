@@ -64,7 +64,7 @@
       <div class="gx-setup-card">
         <div class="gx-setup-banner"></div>
         <div class="gx-setup-title">Get your robot ready</div>
-        <div class="gx-setup-text">Stand the robot on its feet (or on all fours for a four-legged walk), keep the area clear, then pick a walk:</div>
+        <div class="gx-setup-text">Hold the robot still in its starting pose (or put it on its stand) and keep the area clear. Then pick a walk. Its motors switch on, and you can let go:</div>
         <div class="gx-walks"></div>
         <div class="gx-extras"></div>
         <div class="gx-extras-note">Change stance between rounds. Mid-round, the big body tilt would count as a knock-out.</div>

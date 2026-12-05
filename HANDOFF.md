@@ -223,7 +223,7 @@ Ordered by how likely it is. The file and function names point to where to look.
 | 5 | Wrong or missed K.O.s | Thresholds don't fit the real robot | `config.json` → `koTiltDegrees`, `koHoldMs`. Logic: `server.mjs` → `tick()` and `beginFight()` |
 | 6 | After a fall, READY never works again | The real Console may need **Check device release** or **Retry device release** before a new run. The setup card only offers "Finish current run", which is Cancel skill | For now: ☰ → Show the robot's full Console. Fix: add buttons in `overlay.js` that click `#walk-check-handback` and `#walk-recover-release` |
 | 7 | No camera | The robot's Console wasn't started with `--camera-preview`. The simulator usually has no camera | Ask the organizers. Code: `overlay.js` → `startCamera()` |
-| 8 | "Can't reach the robot" or "not from the Console origin" | Wrong address, or the Console uses `--public-origin` | `config.json` → `console`, `consoleOrigin`. Code: `server.mjs` → `forward()` |
+| 8 | "Can't reach the robot" or "The request must come from this console." | Wrong address, or the Console uses `--public-origin` | `config.json` → `console`, `consoleOrigin`. Code: `server.mjs` → `forward()` |
 | 9 | HTTPS certificate error | The robot uses its own certificate | `config.json` → `tls.caFile` |
 | 10 | The robot stops when the phone sleeps | Working as intended: the Console withdraws the run when the tab hides | Turn off auto-lock on the phones |
 | 11 | iPhone quirks | iPhone Safari has no vibration and no full screen. The camera needs iOS 16.4+ | `overlay.js` → `startCamera()`, the fullscreen menu item |
