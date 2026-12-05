@@ -69,6 +69,7 @@ Big screen ──> game server :8080   (scoreboard + referee buttons)
 | --- | --- |
 | `HANDOFF.md` | This guide |
 | `README.md` | How to play: setup for the demo, the simulator and the real robots |
+| `PHYSICS.md` | Can the robots really knock each other over? Forces, speeds, tactics, a kitchen-scale test |
 | `server.mjs` | The game server: scoreboard, phone→robot proxy, game rules (countdown, K.O., score) |
 | `public/overlay.js` / `.css` | The phone controller, added on top of the robot's Console page |
 | `public/origins.js` | Tiny script that turns lane paths into full addresses for the Console |

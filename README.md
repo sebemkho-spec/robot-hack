@@ -11,7 +11,8 @@ Blue phone ──┘          │               └──> Blue robot's Web Cons
                         └──> scoreboard on a big screen
 ```
 
-**Testing or fixing this? Start with [HANDOFF.md](HANDOFF.md).**
+**Testing or fixing this? Start with [HANDOFF.md](HANDOFF.md).** Wondering whether the robots can really
+knock each other over? See [PHYSICS.md](PHYSICS.md).
 
 The game runs on a laptop. Each phone opens the robot's **real Onboard Web Console** through
 the game server, with a game screen drawn on top. The game screen presses the Console's own
