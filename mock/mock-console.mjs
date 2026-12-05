@@ -165,6 +165,22 @@ function checkRequest(req, { lane }) {
   return hostOk && (acceptedOrigin || (req.method === 'GET' && origin === undefined && !lane));
 }
 
+// Same instance rule and reply as the real Console: a request that changes something must
+// name this Console instance, and a request that names an instance must name this one.
+function staleInstance(req) {
+  const readOnly = req.method === 'GET' || req.method === 'OPTIONS';
+  const sent = req.headers['x-console-instance'];
+  return (!readOnly || sent !== undefined) && sent !== instance;
+}
+
+function consoleChanged(res, headers = {}) {
+  return reply(res, 409, { detail: 'The Console restarted. Reload this tab to continue.' }, {
+    ...headers,
+    'X-Console-Changed': 'true',
+    'Access-Control-Expose-Headers': 'X-Console-Changed',
+  });
+}
+
 function reply(res, status, body, headers = {}) {
   const data = typeof body === 'string' || Buffer.isBuffer(body) ? body : JSON.stringify(body);
   res.writeHead(status, {
@@ -213,9 +229,7 @@ const consoleServer = http.createServer(async (req, res) => {
     console.log(`[${NAME}] REJECTED ${req.method} ${url.pathname} host=${req.headers.host} origin=${req.headers.origin}`);
     return reply(res, 403, { detail: 'The request must come from this console.' });
   }
-  if (req.method !== 'GET' && req.headers['x-console-instance'] !== instance) {
-    return reply(res, 409, { detail: 'Reload this Console tab.' }, { 'X-Console-Changed': 'true' });
-  }
+  if (staleInstance(req)) return consoleChanged(res);
   const page = { 'Content-Security-Policy': CSP };
   if (req.method === 'GET' && url.pathname === '/') {
     const html = fs.readFileSync(path.join(here, 'page.html'), 'utf8')
@@ -300,20 +314,20 @@ const consoleServer = http.createServer(async (req, res) => {
 });
 
 const laneServer = http.createServer((req, res) => {
-  if (req.method === 'OPTIONS') {
-    return reply(res, 204, '', {
-      'Access-Control-Allow-Methods': 'GET',
-      'Access-Control-Allow-Headers': 'X-Console-Instance',
-    });
-  }
   if (!checkRequest(req, { lane: true })) {
     console.log(`[${NAME}] REJECTED lane ${req.method} ${req.url} host=${req.headers.host} origin=${req.headers.origin}`);
     return reply(res, 403, { detail: 'The request must come from this console.' });
   }
+  // Like the real Console, every accepted lane reply names the Console origin for CORS.
   const cors = { 'Access-Control-Allow-Origin': consoleOrigin };
-  if (req.headers['x-console-instance'] !== instance) {
-    return reply(res, 409, { detail: 'Reload.' }, { ...cors, 'X-Console-Changed': 'true', 'Access-Control-Expose-Headers': 'X-Console-Changed' });
+  if (req.method === 'OPTIONS') {
+    return reply(res, 204, '', {
+      ...cors,
+      'Access-Control-Allow-Methods': 'GET',
+      'Access-Control-Allow-Headers': 'X-Console-Instance',
+    });
   }
+  if (staleInstance(req)) return consoleChanged(res, cors);
   if (req.method === 'GET' && req.url === '/api/media/camera' && !NO_CAMERA) {
     const { frame, stride } = cameraFrame();
     const metadata = {

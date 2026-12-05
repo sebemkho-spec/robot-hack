@@ -563,7 +563,6 @@
     } else if (phase === 'fight') {
       el.phase.textContent = state.remainingMs == null ? `Round ${state.round} · FIGHT` : `Round ${state.round} · ${formatTime(state.remainingMs)}`;
       if (lastPhase === 'countdown') buzz([200]);
-      if (state.remainingMs != null && state.remainingMs > 0 && state.remainingMs < 1500) big = 'FIGHT!';
     } else if (phase === 'ko') {
       el.phase.textContent = `Round ${state.round} over`;
       if (state.winner === 'draw') big = 'DRAW';

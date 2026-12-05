@@ -182,11 +182,10 @@ with sync_playwright() as p:
     check("stance changes locked during a round", bool(locked_stance))
     go = wait_until(lambda: debug(9001)["command"]["forward"] > 0.5, 4)
     check("driving unlocks at FIGHT", bool(go), str(debug(9001)["command"]))
-    red.keyboard.up("w")
-    time.sleep(1.4)
+    time.sleep(1.4)  # let the FIGHT! banner clear
     red.screenshot(path=f"{SHOTS}/5-phone-fight.png")
 
-    # --- knock blue over
+    # --- knock blue over while red keeps W held: the K.O. itself must stop red
     post("http://127.0.0.1:9002/api/mock/push")
     ko = wait_until(lambda: get("http://127.0.0.1:8080/api/state")["phase"] == "ko", 4)
     state = get("http://127.0.0.1:8080/api/state")
@@ -203,6 +202,7 @@ with sync_playwright() as p:
     board.screenshot(path=f"{SHOTS}/8-scoreboard-ko.png")
     stopped = wait_until(lambda: debug(9001)["command"]["forward"] == 0, 3)
     check("winner's robot stops after K.O.", bool(stopped), str(debug(9001)["command"]))
+    red.keyboard.up("w")
     fell = wait_until(lambda: not blue.evaluate("document.querySelector('#gorino-hud').classList.contains('gx-walking')"), 3)
     check("fallen robot's phone returns to setup", bool(fell), blue.inner_text("#gorino-hud .gx-status"))
 

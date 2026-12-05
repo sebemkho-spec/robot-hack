@@ -223,7 +223,7 @@ md("""
 ## Test checklist
 
 In the **Red controller** tab, click **READY · Bipedal Walk**. Then use the keyboard:
-**W / S** walk forward and back, **A / D** turn, **Q / E** step sideways, **Space** stops.
+**W / S** walk forward and back, **A / D** turn, **Q / E** step sideways, **C** charges, **Space** stops.
 To watch the 3D robot, open **☰ → Show the robot's full Console**, then **Back to the game**.
 
 | # | Do this | It passes if |
@@ -235,7 +235,10 @@ To watch the 3D robot, open **☰ → Show the robot's full Console**, then **Ba
 | 5 | Walk around and watch the tilt number on the scoreboard | It moves. Note the biggest number: it should stay well below 55 |
 | 6 | Set `KO_DEGREES = 5` in Settings, run Settings and cell 6 again, press **Start round**, walk hard | The game calls K.O. within a second (try 3 if nothing happens) |
 | 7 | ☰ → **Cancel the robot's run** | The robot goes back on its stand, and READY works again |
-| 8 | Between rounds: **Change stance**, then **READY · Quadrupedal Walk** | It walks on all fours |
+| 8 | Press **C** (CHARGE) | Full speed ahead for 1.5 s, then it stops by itself |
+
+Changing stance won't chain into a four-legged walk here: ending a run puts the simulated robot
+back on its two-legged stand. To test four legs, use the organizers' four-legged profile.
 
 If the **Red controller** says the robot has no hand-driven walk, the simulator profile from
 the organizers doesn't include `manual_walk`. Ask them for one that does.

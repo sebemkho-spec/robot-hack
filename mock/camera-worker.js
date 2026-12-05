@@ -1,6 +1,7 @@
 // Mock camera reader. Same message contract as the Onboard Console's camera-worker.js:
 // it receives { canvas, consoleInstance, mediaOrigin }, polls `${mediaOrigin}/api/media/camera`
-// for NV12 frames, draws them, and posts { sequence, width, height } per frame or {} on error.
+// for NV12 frames, draws them, and posts { sequence, received, binding, width, height } per
+// frame, {} on error, or { consoleChanged: true } if the Console restarted.
 self.onmessage = ({ data: { canvas, consoleInstance, mediaOrigin } }) => {
   if (!canvas) return;
   const context = canvas.getContext('2d', { alpha: false });
@@ -21,6 +22,8 @@ self.onmessage = ({ data: { canvas, consoleInstance, mediaOrigin } }) => {
       const height = Number(response.headers.get('X-Camera-Height'));
       const stride = Number(response.headers.get('X-Camera-Stride'));
       const sequence = response.headers.get('X-Camera-Sequence');
+      const received = response.headers.get('X-Camera-Received-Ns');
+      const binding = response.headers.get('X-Camera-Binding');
       const pixels = new Uint8Array(await response.arrayBuffer());
       if (sequence !== lastKey) {
         if (!rgba || canvas.width !== width || canvas.height !== height) {
@@ -43,7 +46,7 @@ self.onmessage = ({ data: { canvas, consoleInstance, mediaOrigin } }) => {
         }
         context.putImageData(rgba, 0, 0);
         lastKey = sequence;
-        postMessage({ sequence, width, height });
+        postMessage({ sequence, received, binding, width, height });
       }
     } catch {
       postMessage({});
