@@ -137,13 +137,18 @@ while the phone drives, but don't press its buttons: the phone owns the run.
 
 ### No Linux PC? Use Google Colab
 
-`colab/gorino_sim_colab.ipynb` runs the simulator and the game on a free Colab computer.
-1. In Google Drive, make a folder `gorino` in My Drive, and put `mujoco-runtime.tar.gz` and
-   `SHA256SUMS` in it. The notebook downloads the game from this GitHub repo itself.
-2. Open [colab.research.google.com](https://colab.research.google.com), choose **File → Upload
-   notebook**, and pick the notebook. Run the cells from top to bottom.
-3. Click the links that cell 7 prints. They open the scoreboard and the Red controller in new
-   tabs. Use Chrome, and drive with the keyboard.
+`colab/gorino_sim_colab.ipynb` runs the simulator and the game on a Colab computer.
+1. Open [colab.research.google.com](https://colab.research.google.com), choose **File → Upload
+   notebook**, and pick `colab/gorino_sim_colab.ipynb`.
+2. By default (`USE_DRIVE = False`), it downloads the official `m3-linux-v0.2.1` `mujoco-runtime.tar.gz`
+   directly from `mimicverse/onboard` GitHub Releases (no Google Drive upload needed). To use a
+   custom organizer package instead, set `USE_DRIVE = True` and put `mujoco-runtime.tar.gz` in
+   `My Drive/gorino`.
+3. Run cells 1–7 from top to bottom. The game server runs on ports `18080–18082` (Colab uses
+   `8080` internally). Click the links that cell 7 prints in Chrome and drive with the keyboard.
+   *(In Safari or browsers that block Colab's new-tab port proxy, use `output.serve_kernel_port_as_iframe(18080)`
+   for the scoreboard; embedding the controller iframe requires stripping `frame-ancestors` from the
+   Console CSP in Colab.)*
 
 Limits on Colab:
 - **No phones.** Colab's links only open in your own signed-in browser.
@@ -276,10 +281,12 @@ Control observation socket. Until then, the referee uses **Call K.O.**
 
 No npm packages are needed.
 
-**Tested:** 39 automated browser checks against the pretend robots: steering, sidestep,
-STOP, CHARGE, stance changes, camera, countdown lock, automatic and referee K.O., scoring, and the
+**Tested:** 41 automated browser checks against the pretend robots: steering, sidestep,
+STOP, CHARGE, stance changes, camera, countdown lock, automatic and referee K.O., post-fall device
+release recovery (`Retry device release` / `Check device release`), scoring, and the
 phone-lock safety stop. Another 12 checks run the game behind an HTTPS front end that blocks
-live updates, like Colab's port viewer.
+live updates, like Colab's port viewer. Also verified against the real Onboard Web Console in
+the MuJoCo `m3-linux-v0.2.1` simulator on Colab (`manual_walk` skills and live body tilt).
 **Not yet tested on real Gorino hardware.** Do Step 1 on each robot early.
 
 ## Run the automated tests
@@ -291,7 +298,7 @@ bash tests/run_tests.sh
 ```
 
 It starts two pretend robots and the game, then drives phones and the scoreboard in a
-hidden browser: 39 game checks, plus 12 behind an HTTPS front end like Colab's.
+hidden browser: 41 game checks, plus 12 behind an HTTPS front end like Colab's.
 
 ## Screenshots
 
