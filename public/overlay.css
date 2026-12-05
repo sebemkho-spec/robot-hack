@@ -438,7 +438,9 @@ body:not(.gorino-active) #gorino-back {
 }
 #gorino-hud .gx-walk,
 #gorino-hud .gx-extra,
-#gorino-hud .gx-finish {
+#gorino-hud .gx-finish,
+#gorino-hud .gx-recover,
+#gorino-hud .gx-handback {
   padding: 16px;
   border-radius: 12px;
   text-align: center;
@@ -457,13 +459,21 @@ body:not(.gorino-active) #gorino-back {
   font-size: 13px;
   font-weight: 600;
 }
-#gorino-hud .gx-finish {
+#gorino-hud .gx-finish,
+#gorino-hud .gx-recover,
+#gorino-hud .gx-handback {
   margin-top: 8px;
 }
-#gorino-hud .gx-finish {
+#gorino-hud .gx-finish,
+#gorino-hud .gx-recover {
   background: #ffcc00;
   color: #111;
   font-weight: 800;
+}
+#gorino-hud .gx-handback {
+  background: rgb(255 255 255 / 16%);
+  font-size: 14px;
+  font-weight: 700;
 }
 #gorino-hud .gx-setup-status {
   min-height: 1.25em;
