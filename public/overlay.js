@@ -25,6 +25,8 @@
     start: $('walk-start'),
     zero: $('walk-speed-zero'),
     cancel: $('walk-stop'),
+    checkHandback: $('walk-check-handback'),
+    recoverRelease: $('walk-recover-release'),
     status: $('walk-status'),
     speedPanel: $('walk-speed'),
     speedStatus: $('walk-speed-status'),
@@ -69,6 +71,8 @@
         <div class="gx-extras"></div>
         <div class="gx-extras-note">Change stance between rounds. Mid-round, the big body tilt would count as a knock-out.</div>
         <div class="gx-finish" role="button">Finish current run</div>
+        <div class="gx-recover" role="button" hidden>Retry device release</div>
+        <div class="gx-handback" role="button" hidden>Check device release</div>
         <div class="gx-setup-status"></div>
         <div class="gx-setup-hint">Keep this screen on. If the phone locks or you switch apps, the robot stops on purpose.</div>
       </div>
@@ -98,6 +102,7 @@
     charge: q('.gx-charge'), chargeLabel: q('.gx-charge-label'), chargeFill: q('.gx-charge-fill'),
     speed: q('.gx-speed'), banner: q('.gx-banner'), bannerBig: q('.gx-banner-big'), bannerSmall: q('.gx-banner-small'),
     setup: q('.gx-setup'), setupBanner: q('.gx-setup-banner'), walks: q('.gx-walks'), extras: q('.gx-extras'), finish: q('.gx-finish'),
+    recover: q('.gx-recover'), handback: q('.gx-handback'),
     setupStatus: q('.gx-setup-status'), menu: q('.gx-menu'), back,
     left: q('.gx-stick-left'), right: q('.gx-stick-right'),
   };
@@ -265,7 +270,8 @@
   };
   // Robot walk mode is active and the Console is showing its speed controls.
   const walking = () => hasWalkControls && !ui.speedPanel.hidden;
-  const runActive = () => Boolean(ui.cancel && !ui.cancel.hidden && !ui.cancel.disabled);
+  const buttonReady = (button) => Boolean(button && !button.hidden && !button.disabled);
+  const runActive = () => buttonReady(ui.cancel);
   const canMove = () => {
     const phase = gameState?.phase ?? 'lobby';
     return !stopHeld && (phase === 'lobby' || phase === 'fight');
@@ -466,6 +472,12 @@
   tap(el.finish, () => {
     if (runActive()) ui.cancel.click();
   });
+  tap(el.recover, () => {
+    if (buttonReady(ui.recoverRelease)) ui.recoverRelease.click();
+  });
+  tap(el.handback, () => {
+    if (buttonReady(ui.checkHandback)) ui.checkHandback.click();
+  });
 
   let setupNote = '';
   let setupNoteUntil = 0;
@@ -635,6 +647,8 @@
     hud.classList.toggle('gx-no-sidestep', !ui.axes.lateral || lateralMin === lateralMax);
     hud.classList.toggle('gx-locked', isWalking && !canMove());
     el.finish.hidden = !runActive() || isWalking;
+    el.recover.hidden = !buttonReady(ui.recoverRelease) || isWalking;
+    el.handback.hidden = !buttonReady(ui.checkHandback) || isWalking;
     const status = consoleStatus();
     el.status.textContent = status;
     el.setupStatus.textContent = status || (performance.now() < setupNoteUntil ? setupNote : '');

@@ -2,5 +2,6 @@ node_modules/
 config.json
 *.log
 __pycache__/
+.venv/
 .DS_Store
 .venv/

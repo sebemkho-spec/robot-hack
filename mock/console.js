@@ -12,6 +12,8 @@
   const start = $('walk-start');
   const zero = $('walk-speed-zero');
   const cancel = $('walk-stop');
+  const checkHandback = $('walk-check-handback');
+  const recoverRelease = $('walk-recover-release');
   const status = $('walk-status');
   const speed = $('walk-speed');
   const speedStatus = $('walk-speed-status');
@@ -26,6 +28,7 @@
   let queued = null;
   let sending = false;
   let busy = false;
+  let releasePending = false;
 
   const post = (path, body, type = 'application/json') => fetch(path, {
     method: 'POST',
@@ -47,6 +50,15 @@
     const running = Boolean(server?.run);
     cancel.disabled = !running;
     cancel.hidden = !running;
+    const needsRelease = !running && releasePending;
+    if (checkHandback) {
+      checkHandback.hidden = !needsRelease;
+      checkHandback.disabled = busy;
+    }
+    if (recoverRelease) {
+      recoverRelease.hidden = !needsRelease;
+      recoverRelease.disabled = busy;
+    }
     start.disabled = busy || running || !action.value;
     action.disabled = running;
     if (!active) return;
@@ -124,6 +136,13 @@
     show('Run cancelled.');
     await refresh();
   });
+  for (const button of [checkHandback, recoverRelease]) {
+    button?.addEventListener('click', () => {
+      releasePending = false;
+      show('Device released.');
+      render();
+    });
+  }
 
   function withdraw() {
     if (!server?.run) return;
@@ -140,11 +159,16 @@
     try {
       const response = await fetch('/api/mock/state');
       server = await response.json();
-      if (server.status) show(server.status);
-      else if (server.run?.phase === 'starting') show('Enabling motors and checking the pose…');
-      else if (server.run?.phase === 'transition') show('Changing stance…');
-      else if (server.run?.phase === 'holding') show('Stance reached and holding. Cancel the skill to finish.');
-      else if (status.textContent.startsWith('Enabling') || status.textContent.startsWith('Changing') || status.textContent.startsWith('Stance')) show('');
+      if (server.status) {
+        if (/device release/i.test(server.status) && status.textContent !== 'Device released.') releasePending = true;
+        if (status.textContent !== 'Device released.' || !/device release/i.test(server.status)) show(server.status);
+      } else {
+        releasePending = false;
+        if (server.run?.phase === 'starting') show('Enabling motors and checking the pose…');
+        else if (server.run?.phase === 'transition') show('Changing stance…');
+        else if (server.run?.phase === 'holding') show('Stance reached and holding. Cancel the skill to finish.');
+        else if (status.textContent.startsWith('Enabling') || status.textContent.startsWith('Changing') || status.textContent.startsWith('Stance') || status.textContent === 'Device released.') show('');
+      }
       $('body-motion-gravity').textContent = server.gravity ? server.gravity.map((n) => n.toFixed(3)).join(', ') : '—';
       if (!walking()) {
         queued = null;

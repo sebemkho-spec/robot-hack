@@ -205,6 +205,11 @@ with sync_playwright() as p:
     red.keyboard.up("w")
     fell = wait_until(lambda: not blue.evaluate("document.querySelector('#gorino-hud').classList.contains('gx-walking')"), 3)
     check("fallen robot's phone returns to setup", bool(fell), blue.inner_text("#gorino-hud .gx-status"))
+    rel_btn = wait_until(lambda: blue.is_visible("#gorino-hud .gx-recover") and blue.is_visible("#gorino-hud .gx-handback"), 3)
+    check("post-fall setup shows device release recovery buttons", bool(rel_btn))
+    blue.click("#gorino-hud .gx-recover")
+    rel_done = wait_until(lambda: not blue.is_visible("#gorino-hud .gx-recover") and "Device released." in blue.inner_text("#gorino-hud .gx-setup-status"), 3)
+    check("Retry device release clears release prompt", bool(rel_done), blue.inner_text("#gorino-hud .gx-setup-status"))
 
     # --- manual K.O. path in round 2
     post("http://127.0.0.1:9002/api/mock/reset")
